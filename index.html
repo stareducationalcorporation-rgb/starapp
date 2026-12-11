@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>StarApp – Colegio Star</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#eef0f6">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%2312305a'/%3E%3Cpath d='M12 4.8l2.1 4.4 4.8.6-3.5 3.3.9 4.8-4.3-2.4-4.3 2.4.9-4.8-3.5-3.3 4.8-.6z' fill='white'/%3E%3C/svg%3E">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+  :root{
+    --azul:#12305a;
+    --texto:#1d2433;
+    --suave:#667085;
+    --base:#eef0f6;
+    --vidrio:rgba(255,255,255,.55);
+    --vidrio-borde:rgba(255,255,255,.75);
+    --sombra:0 12px 32px rgba(18,48,90,.10);
+    --campo:rgba(255,255,255,.7);
+    --boton1:#5b9bff; --boton2:#2f6fe4;
+    --b1:rgba(120,160,245,.55); --b2:rgba(240,170,215,.55); --b3:rgba(150,230,200,.50);
+  }
+  body.noche{
+    --azul:#cfe0ff;
+    --texto:#e8edf6;
+    --suave:#9aa6bd;
+    --base:#0d1322;
+    --vidrio:rgba(28,36,58,.55);
+    --vidrio-borde:rgba(255,255,255,.10);
+    --sombra:0 12px 32px rgba(0,0,0,.35);
+    --campo:rgba(255,255,255,.06);
+    --b1:rgba(60,95,190,.45); --b2:rgba(150,70,140,.40); --b3:rgba(40,130,110,.35);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;min-height:100%}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Inter","Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    color:var(--texto);background:var(--base);
+    -webkit-font-smoothing:antialiased;
+    padding:max(16px,env(safe-area-inset-top)) 16px max(24px,env(safe-area-inset-bottom));
+  }
+  /* Fondo ambiental difuminado (igual que las apps) */
+  .fondo{position:fixed;inset:0;z-index:-1;overflow:hidden;background:var(--base)}
+  .fondo i{position:absolute;border-radius:50%;filter:blur(90px)}
+  .fondo i:nth-child(1){width:60vmax;height:60vmax;left:-18vmax;top:-22vmax;background:var(--b1)}
+  .fondo i:nth-child(2){width:55vmax;height:55vmax;right:-20vmax;top:10vh;background:var(--b2)}
+  .fondo i:nth-child(3){width:50vmax;height:50vmax;left:10vw;bottom:-28vmax;background:var(--b3)}
+
+  .vidrio{
+    background:var(--vidrio);border:1px solid var(--vidrio-borde);box-shadow:var(--sombra);
+    -webkit-backdrop-filter:blur(24px) saturate(160%);backdrop-filter:blur(24px) saturate(160%);
+  }
+  .contenedor{max-width:860px;margin:0 auto}
+
+  header{display:flex;align-items:center;gap:12px;border-radius:999px;padding:10px 12px 10px 14px}
+  .estrella{flex:none;width:30px;height:30px;border-radius:50%;background:#fff;display:grid;place-items:center;color:#12305a;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+  .titulo{flex:1;min-width:0}
+  .titulo b{display:block;font-size:15px;color:var(--azul)}
+  .titulo small{display:block;font-size:11.5px;color:var(--suave);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .pill{border:0;cursor:pointer;font:inherit;font-size:12.5px;color:var(--texto);background:var(--campo);border-radius:999px;padding:7px 12px;display:inline-flex;align-items:center;gap:6px}
+  body:not(.noche) .pill{background:#fff}
+
+  main{margin-top:16px}
+  .panel{border-radius:26px;padding:22px}
+  h1{font-size:18px;margin:0 0 4px;color:var(--azul)}
+  .ayuda{font-size:13px;color:var(--suave);margin:0 0 16px}
+
+  .apps{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(240px,1fr))}
+  .app{
+    display:flex;gap:12px;align-items:flex-start;text-align:left;width:100%;cursor:pointer;
+    font:inherit;color:inherit;border-radius:20px;padding:16px;
+    background:var(--campo);border:1px solid var(--vidrio-borde);
+    transition:transform .12s ease, box-shadow .12s ease;
+  }
+  .app:hover{transform:translateY(-2px);box-shadow:var(--sombra)}
+  .app:active{transform:scale(.99)}
+  .app .ico{flex:none;width:40px;height:40px;border-radius:50%;background:#fff;color:#12305a;display:grid;place-items:center;font-weight:700;font-size:16px;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+  .app b{display:block;font-size:15px;color:var(--azul);margin-top:1px}
+  .app span{display:block;font-size:13px;color:var(--suave);margin-top:3px;line-height:1.35}
+
+  .centro{text-align:center;padding:34px 12px}
+  .centro p{color:var(--suave);font-size:14px;margin:8px 0 18px}
+  .btn{
+    border:0;cursor:pointer;font:inherit;font-weight:600;font-size:14.5px;color:#fff;
+    background:linear-gradient(180deg,var(--boton1),var(--boton2));
+    border-radius:999px;padding:12px 22px;box-shadow:0 6px 16px rgba(47,111,228,.30);
+    display:inline-flex;align-items:center;gap:8px
+  }
+  .btn.sec{background:var(--campo);color:var(--texto);box-shadow:none;font-weight:500}
+  body:not(.noche) .btn.sec{background:#fff}
+  .aviso{color:#d92d20;font-size:12.5px}
+
+  /* Ventana "¿Dónde abrir?" */
+  .capa{position:fixed;inset:0;background:rgba(13,19,34,.35);display:none;align-items:flex-end;justify-content:center;padding:16px;z-index:10}
+  .capa.ver{display:flex}
+  .dialogo{width:100%;max-width:420px;border-radius:26px;padding:20px;margin-bottom:max(0px,env(safe-area-inset-bottom))}
+  .dialogo h2{font-size:16px;margin:0 0 4px;color:var(--azul)}
+  .dialogo p{font-size:13px;color:var(--suave);margin:0 0 16px}
+  .dialogo .btn{width:100%;justify-content:center;margin-top:8px}
+  @media (min-width:640px){.capa{align-items:center}}
+</style>
+</head>
+<body>
+<div class="fondo"><i></i><i></i><i></i></div>
+
+<div class="contenedor">
+  <header class="vidrio">
+    <div class="estrella" aria-hidden="true">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1.1 5.9L12 16.9l-5.3 2.8 1.1-5.9-4.3-4.1 5.9-.8z"/></svg>
+    </div>
+    <div class="titulo">
+      <b>StarApp</b>
+      <small id="quien">Aplicaciones de Colegio Star</small>
+    </div>
+    <button class="pill" id="btnNoche" type="button" aria-label="Vista nocturna">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+      <span id="txtNoche">Vista nocturna</span>
+    </button>
+  </header>
+
+  <main>
+    <section class="panel vidrio" id="panel">
+      <div class="centro"><p>Cargando…</p></div>
+    </section>
+  </main>
+</div>
+
+<div class="capa" id="capa" role="dialog" aria-modal="true" aria-labelledby="dlgTitulo">
+  <div class="dialogo vidrio">
+    <h2 id="dlgTitulo">¿Dónde quieres abrirla?</h2>
+    <p id="dlgApp"></p>
+    <button class="btn" id="dlgAqui" type="button">En esta pestaña</button>
+    <button class="btn" id="dlgNueva" type="button">En el navegador (pestaña nueva)</button>
+    <button class="btn sec" id="dlgCancelar" type="button">Cancelar</button>
+  </div>
+</div>
+
+<script>
+/* ===== Configuración (clave pública: es segura en el navegador) ===== */
+const SUPABASE_URL = "https://fysbwjnbmqznoouwkuum.supabase.co";
+const SUPABASE_KEY = "sb_publishable_ihygfhicAGY_VP2le9v5iQ_sdMwiExW";
+const DOMINIO      = "star.edu.pe";
+const ESPERA_MS    = 10000; // si Supabase no responde en 10 s, se muestra el aviso
+
+const panel = document.getElementById("panel");
+const quien = document.getElementById("quien");
+let sb = null;
+
+/* ===== Vista nocturna (se recuerda en este navegador) ===== */
+function leerNoche(){ try{ return localStorage.getItem("starapp_noche")==="1"; }catch(e){ return false; } }
+function ponerNoche(on){
+  document.body.classList.toggle("noche", on);
+  document.getElementById("txtNoche").textContent = on ? "Vista diurna" : "Vista nocturna";
+  try{ localStorage.setItem("starapp_noche", on?"1":"0"); }catch(e){}
+}
+ponerNoche(leerNoche());
+document.getElementById("btnNoche").onclick = () => ponerNoche(!document.body.classList.contains("noche"));
+
+/* ===== Utilidades ===== */
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function conTiempo(promesa){
+  return Promise.race([promesa, new Promise((_,rej)=>setTimeout(()=>rej(new Error("tiempo")), ESPERA_MS))]);
+}
+function pintar(html){ panel.innerHTML = html; }
+
+function vistaAviso(){
+  pintar(`<div class="centro">
+    <h1>No disponible</h1>
+    <p>No disponible, intenta en unos minutos.</p>
+    <button class="btn" type="button" onclick="location.reload()">Reintentar</button>
+  </div>`);
+}
+function vistaIngresar(){
+  quien.textContent = "Aplicaciones de Colegio Star";
+  pintar(`<div class="centro">
+    <h1>Bienvenido a StarApp</h1>
+    <p>Ingresa con tu cuenta @${DOMINIO}.</p>
+    <button class="btn" type="button" id="btnGoogle">
+      <svg width="16" height="16" viewBox="0 0 48 48" aria-hidden="true"><path fill="#fff" d="M44.5 20H24v8.5h11.8C34.7 33.9 30.1 37 24 37c-7.2 0-13-5.8-13-13s5.8-13 13-13c3.1 0 5.9 1.1 8.1 2.9l6.4-6.4C34.6 4.1 29.6 2 24 2 11.8 2 2 11.8 2 24s9.8 22 22 22c11 0 21-8 21-22 0-1.3-.2-2.7-.5-4z"/></svg>
+      Ingresar con Google
+    </button>
+  </div>`);
+  document.getElementById("btnGoogle").onclick = ingresar;
+}
+function vistaSinAcceso(correo){
+  pintar(`<div class="centro">
+    <h1>Sin acceso</h1>
+    <p>La cuenta <b>${esc(correo)}</b> no tiene acceso a StarApp.<br>Si crees que es un error, pide acceso a la administración.</p>
+    <button class="btn sec" type="button" id="btnOtra">Usar otra cuenta</button>
+  </div>`);
+  document.getElementById("btnOtra").onclick = salir;
+}
+function vistaApps(apps){
+  if(!apps.length){
+    pintar(`<div class="centro"><h1>Sin aplicaciones</h1><p>Por ahora no hay aplicaciones activas.</p></div>`);
+    return;
+  }
+  pintar(`<h1>Aplicaciones</h1>
+    <p class="ayuda">Toca una aplicación para abrirla.</p>
+    <div class="apps">${apps.map((a,i)=>`
+      <button class="app" type="button" data-i="${i}">
+        <div class="ico" aria-hidden="true">${esc((a.nombre||"?").trim().charAt(0).toUpperCase())}</div>
+        <div><b>${esc(a.nombre)}</b><span>${esc(a.descripcion)}</span></div>
+      </button>`).join("")}
+    </div>
+    <p class="ayuda" style="margin:16px 0 0;text-align:center">
+      <button class="pill" type="button" id="btnSalir">Cerrar sesión</button>
+    </p>`);
+  panel.querySelectorAll(".app").forEach(b => b.onclick = () => preguntar(apps[+b.dataset.i]));
+  document.getElementById("btnSalir").onclick = salir;
+}
+
+/* ===== Ventana ¿Dónde abrir? ===== */
+const capa = document.getElementById("capa");
+let elegida = null;
+function preguntar(app){
+  if(!/^https:\/\//i.test(app.enlace||"")) return; // solo enlaces https
+  elegida = app;
+  document.getElementById("dlgApp").textContent = app.nombre;
+  capa.classList.add("ver");
+  document.getElementById("dlgAqui").focus();
+}
+function cerrar(){ capa.classList.remove("ver"); elegida = null; }
+document.getElementById("dlgAqui").onclick  = () => { if(elegida) location.href = elegida.enlace; };
+document.getElementById("dlgNueva").onclick = () => { if(elegida) window.open(elegida.enlace, "_blank", "noopener"); cerrar(); };
+document.getElementById("dlgCancelar").onclick = cerrar;
+capa.onclick = e => { if(e.target===capa) cerrar(); };
+document.addEventListener("keydown", e => { if(e.key==="Escape") cerrar(); });
+
+/* ===== Sesión con Google ===== */
+async function ingresar(){
+  try{
+    await sb.auth.signInWithOAuth({
+      provider: "google",
+      options: {
+        redirectTo: location.origin + location.pathname,
+        queryParams: { hd: DOMINIO, prompt: "select_account" }
+      }
+    });
+  }catch(e){ vistaAviso(); }
+}
+async function salir(){
+  try{ await sb.auth.signOut(); }catch(e){}
+  vistaIngresar();
+}
+
+async function iniciar(){
+  if(!window.supabase){ vistaAviso(); return; }
+  sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+  try{
+    const { data:{ session } } = await conTiempo(sb.auth.getSession());
+    if(!session){ vistaIngresar(); return; }
+
+    const correo = (session.user.email||"").toLowerCase();
+    quien.textContent = correo;
+    if(!correo.endsWith("@"+DOMINIO)){ vistaSinAcceso(correo); return; }
+
+    const { data:ok, error:e1 } = await conTiempo(sb.rpc("es_autorizado"));
+    if(e1) throw e1;
+    if(!ok){ vistaSinAcceso(correo); return; }
+
+    const { data:apps, error:e2 } = await conTiempo(
+      sb.from("apps").select("nombre,descripcion,enlace,orden").order("orden",{ascending:true})
+    );
+    if(e2) throw e2;
+    vistaApps(apps||[]);
+  }catch(e){
+    console.error(e);
+    vistaAviso();
+  }
+}
+iniciar();
+</script>
+</body>
+</html>
