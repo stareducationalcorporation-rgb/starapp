@@ -6,7 +6,7 @@
 <title>StarApp – Colegio Star</title>
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#eef0f6">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%2312305a'/%3E%3Cpath d='M12 4.8l2.1 4.4 4.8.6-3.5 3.3.9 4.8-4.3-2.4-4.3 2.4.9-4.8-3.5-3.3 4.8-.6z' fill='white'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%2312305a'/%3E%3Csvg x='6' y='3.5' width='12' height='17' viewBox='0 0 413 571'%3E%3Cpath fill='white' d='M248 567C337 552 400 494 410 416C412 402 411 374 408 362C398 315 369 282 316 256C298 247 285 241 246 227C187 206 169 196 161 178C153 162 159 138 175 126C190 116 201 113 232 112C273 111 287 115 316 133L325 138 L337 125C343 118 361 99 376 83L404 53 L395 48C357 26 310 10 264 4C251 2 209 2 195 4C108 18 50 69 35 144C32 160 32 190 35 205C44 250 70 279 120 304C136 313 155 320 192 334C249 354 268 365 277 384C280 391 280 392 280 403C280 439 256 457 208 457C161 457 110 436 58 396L55 394 L29 446C6 489 2 497 3 499C4 499 11 504 18 509C70 544 123 563 181 568C192 569 237 568 248 567Z'/%3E%3C/svg%3E%3C/svg%3E">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
   :root{
@@ -54,7 +54,9 @@
   .contenedor{max-width:860px;margin:0 auto}
 
   header{display:flex;align-items:center;gap:12px;border-radius:999px;padding:10px 12px 10px 14px}
-  .estrella{flex:none;width:30px;height:30px;border-radius:50%;background:#fff;display:grid;place-items:center;color:#12305a;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+  .estrella{flex:none;width:30px;height:30px;border-radius:50%;background:#fff;display:grid;place-items:center;color:#3b8ac4;box-shadow:0 1px 3px rgba(0,0,0,.08);text-decoration:none;cursor:pointer;transition:color .2s ease, transform .2s ease, box-shadow .2s ease}
+  .estrella:hover,.estrella:focus-visible{transform:scale(1.12);box-shadow:0 3px 10px rgba(18,48,90,.22)}
+  .estrella svg{display:block}
   .titulo{flex:1;min-width:0}
   .titulo b{display:block;font-size:15px;color:var(--azul)}
   .titulo small{display:block;font-size:11.5px;color:var(--suave);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -91,14 +93,6 @@
   body:not(.noche) .btn.sec{background:#fff}
   .aviso{color:#d92d20;font-size:12.5px}
 
-  /* Ventana "¿Dónde abrir?" */
-  .capa{position:fixed;inset:0;background:rgba(13,19,34,.35);display:none;align-items:flex-end;justify-content:center;padding:16px;z-index:10}
-  .capa.ver{display:flex}
-  .dialogo{width:100%;max-width:420px;border-radius:26px;padding:20px;margin-bottom:max(0px,env(safe-area-inset-bottom))}
-  .dialogo h2{font-size:16px;margin:0 0 4px;color:var(--azul)}
-  .dialogo p{font-size:13px;color:var(--suave);margin:0 0 16px}
-  .dialogo .btn{width:100%;justify-content:center;margin-top:8px}
-  @media (min-width:640px){.capa{align-items:center}}
 </style>
 </head>
 <body>
@@ -106,9 +100,9 @@
 
 <div class="contenedor">
   <header class="vidrio">
-    <div class="estrella" aria-hidden="true">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1.1 5.9L12 16.9l-5.3 2.8 1.1-5.9-4.3-4.1 5.9-.8z"/></svg>
-    </div>
+    <a class="estrella" href="./" target="_top" title="Volver al menú StarApp" aria-label="Volver al menú StarApp">
+      <svg width="13" height="18" viewBox="0 0 413 571" aria-hidden="true"><path fill="currentColor" d="M248 567C337 552 400 494 410 416C412 402 411 374 408 362C398 315 369 282 316 256C298 247 285 241 246 227C187 206 169 196 161 178C153 162 159 138 175 126C190 116 201 113 232 112C273 111 287 115 316 133L325 138 L337 125C343 118 361 99 376 83L404 53 L395 48C357 26 310 10 264 4C251 2 209 2 195 4C108 18 50 69 35 144C32 160 32 190 35 205C44 250 70 279 120 304C136 313 155 320 192 334C249 354 268 365 277 384C280 391 280 392 280 403C280 439 256 457 208 457C161 457 110 436 58 396L55 394 L29 446C6 489 2 497 3 499C4 499 11 504 18 509C70 544 123 563 181 568C192 569 237 568 248 567Z"/></svg>
+    </a>
     <div class="titulo">
       <b>StarApp</b>
       <small id="quien">Aplicaciones de Colegio Star</small>
@@ -126,15 +120,6 @@
   </main>
 </div>
 
-<div class="capa" id="capa" role="dialog" aria-modal="true" aria-labelledby="dlgTitulo">
-  <div class="dialogo vidrio">
-    <h2 id="dlgTitulo">¿Dónde quieres abrirla?</h2>
-    <p id="dlgApp"></p>
-    <button class="btn" id="dlgAqui" type="button">En esta pestaña</button>
-    <button class="btn" id="dlgNueva" type="button">En el navegador (pestaña nueva)</button>
-    <button class="btn sec" id="dlgCancelar" type="button">Cancelar</button>
-  </div>
-</div>
 
 <script>
 /* ===== Configuración (clave pública: es segura en el navegador) ===== */
@@ -206,26 +191,23 @@ function vistaApps(apps){
     <p class="ayuda" style="margin:16px 0 0;text-align:center">
       <button class="pill" type="button" id="btnSalir">Cerrar sesión</button>
     </p>`);
-  panel.querySelectorAll(".app").forEach(b => b.onclick = () => preguntar(apps[+b.dataset.i]));
+  panel.querySelectorAll(".app").forEach(b => b.onclick = () => abrir(apps[+b.dataset.i]));
   document.getElementById("btnSalir").onclick = salir;
 }
 
-/* ===== Ventana ¿Dónde abrir? ===== */
-const capa = document.getElementById("capa");
-let elegida = null;
-function preguntar(app){
+/* ===== Abrir app: siempre en esta misma pestaña ===== */
+function abrir(app){
   if(!/^https:\/\//i.test(app.enlace||"")) return; // solo enlaces https
-  elegida = app;
-  document.getElementById("dlgApp").textContent = app.nombre;
-  capa.classList.add("ver");
-  document.getElementById("dlgAqui").focus();
+  location.href = app.enlace;
 }
-function cerrar(){ capa.classList.remove("ver"); elegida = null; }
-document.getElementById("dlgAqui").onclick  = () => { if(elegida) location.href = elegida.enlace; };
-document.getElementById("dlgNueva").onclick = () => { if(elegida) window.open(elegida.enlace, "_blank", "noopener"); cerrar(); };
-document.getElementById("dlgCancelar").onclick = cerrar;
-capa.onclick = e => { if(e.target===capa) cerrar(); };
-document.addEventListener("keydown", e => { if(e.key==="Escape") cerrar(); });
+
+/* ===== La S cambia de color cada vez que pasa el cursor ===== */
+const COLORES_S = ["#e07a52","#d9559c","#2fa37a","#7b5cd6","#f0a830","#3b8ac4"];
+let colorS = -1;
+document.querySelectorAll(".estrella").forEach(el => {
+  el.addEventListener("mouseenter", () => { colorS = (colorS+1) % COLORES_S.length; el.style.color = COLORES_S[colorS]; });
+  el.addEventListener("mouseleave", () => { el.style.color = ""; });
+});
 
 /* ===== Sesión con Google ===== */
 async function ingresar(){
